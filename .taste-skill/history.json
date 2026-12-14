@@ -1,0 +1,21 @@
+{
+ "palettes": [],
+ "types": [],
+ "dealt": [
+  "mona",
+  "archivo",
+  "bricolage"
+ ],
+ "moments": [
+  {
+   "id": "word-highlight",
+   "at": "2026-12-14T05:42:27.374Z",
+   "seed": "fe3ae3e9"
+  },
+  {
+   "id": "pinned-chapters",
+   "at": "2026-12-14T05:42:27.374Z",
+   "seed": "fe3ae3e9"
+  }
+ ]
+}
