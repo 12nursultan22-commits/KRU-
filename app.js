@@ -617,6 +617,7 @@ function renderCart() {
 }
 function miniCard(p) { return `<button class="mini" data-act="open" data-id="${p.id}"><span class="mini-img">${pic(p, p.colors[0], 'front', '')}</span><span class="mini-n">${esc(p.name)}</span><span class="mini-p">${fmt(p.price)}</span></button>`; }
 function cartFoot() {
+  syncOrderLink();
   $('#cart-foot').hidden = !S.cart.length || S.sent;
   $('#cart-foot-sum').textContent = fmt(cartSum());
 }
@@ -626,30 +627,33 @@ function waOrderText() {
   return ['Здравствуйте! Новый заказ с сайта KRU:', '', ...lines, '', `Итого: ${fmt(cartSum())}`, '', `Имя: ${f.name}`, `Телефон: ${f.phone}`, `Получение: ${M[f.method]}`, f.method !== 'pickup' && (f.city || f.addr) ? `Адрес: ${[f.city, f.addr].filter(Boolean).join(', ')}` : '', f.note ? `Комментарий: ${f.note}` : ''].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n').replace(/ /g, ' ').trim();
 }
 const waOrderLink = () => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(waOrderText())}`;
-function checkout() {
-  const fm = $('#checkout'); if (!fm) return;
+function validate(show) {
   readForm();
-  const err = [];
-  if (!S.form.name.trim()) err.push('имя');
-  if (S.form.phone.replace(/\D/g, '').length < 10) err.push('телефон');
-  if (S.form.method !== 'pickup' && !S.form.addr.trim()) err.push('адрес');
-  $$('input', fm).forEach(i => i.removeAttribute('aria-invalid'));
-  if (err.length) {
-    $('#form-err').textContent = 'Заполните: ' + err.join(', ') + '.';
-    const first = { 'имя': 'name', 'телефон': 'phone', 'адрес': 'addr' }[err[0]];
-    err.forEach(e => { const n = { 'имя': 'name', 'телефон': 'phone', 'адрес': 'addr' }[e]; fm.elements[n].setAttribute('aria-invalid', 'true'); });
-    fm.elements[first].focus(); return;
+  const fm = $('#checkout'), err = [];
+  if (!S.form.name.trim()) err.push('name');
+  if (S.form.phone.replace(/\D/g, '').length < 10) err.push('phone');
+  if (S.form.method !== 'pickup' && !S.form.addr.trim()) err.push('addr');
+  if (show && fm) {
+    const N = { name: 'имя', phone: 'телефон', addr: 'адрес' };
+    $$('input', fm).forEach(i => i.removeAttribute('aria-invalid'));
+    err.forEach(n => fm.elements[n].setAttribute('aria-invalid', 'true'));
+    $('#form-err').textContent = err.length ? 'Заполните: ' + err.map(n => N[n]).join(', ') + '.' : '';
+    if (err.length) fm.elements[err[0]].focus();
   }
-  const url = waOrderLink();
-  const w = window.open(url, '_blank');
-  if (w) { try { w.opener = null; } catch (e) { } } else location.href = url;
-  S.sent = true; renderCart(); cartFoot();
+  return !err.length;
+}
+function syncOrderLink() { const a = $('#cart-foot-btn'); if (a) a.href = S.cart.length ? waOrderLink() : `https://wa.me/${CONFIG.whatsapp}`; }
+// Кнопка оформления — обычная ссылка на wa.me с готовым текстом: её не блокируют браузеры и встроенные окна.
+function checkout(e) {
+  if (!$('#checkout') || !validate(true)) { if (e) e.preventDefault(); return; }
+  syncOrderLink();
+  setTimeout(() => { S.sent = true; renderCart(); cartFoot(); }, 300);
 }
 function readForm() {
   const fm = $('#checkout'); if (!fm) return;
   const e = fm.elements;
   S.form = { name: e.name.value, phone: e.phone.value, method: (fm.querySelector('[name=method]:checked') || {}).value || 'courier', city: e.city.value, addr: e.addr.value, note: e.note.value };
-  store.set('form', S.form);
+  store.set('form', S.form); syncOrderLink();
 }
 function renderFavs() {
   const body = $('#favs-body');
@@ -793,7 +797,6 @@ document.addEventListener('click', e => {
     case 'rm': { const it = S.cart.splice(+a.dataset.i, 1)[0]; saveCart(); badges(); cartFoot(); toast(`${byId(it.id).name} удалён`, { t: 'Вернуть', act: 'undo-rm' }); lastRemoved = it; break; }
     case 'undo-rm': if (lastRemoved) { S.cart.unshift(lastRemoved); lastRemoved = null; saveCart(); badges(); cartFoot(); } break;
     case 'cart-clear': S.cart = []; S.sent = false; saveCart(); badges(); cartFoot(); break;
-    case 'checkout': checkout(); break;
     case 'sg-q': applySearch(a.dataset.q); break;
     case 'clear-recent': S.recent = []; store.set('recent', []); renderSuggest(); $('#q').focus(); break;
     case 'f-size': tog(S.sizes, a.dataset.v); refilter(); break;
@@ -851,7 +854,7 @@ document.addEventListener('submit', e => {
     renderReviews(true); toast('Спасибо! Отзыв опубликован');
     const rt = $('.b-info .rating'); if (rt) { const r = ratingOf(p); rt.innerHTML = `${stars(r.avg)}<b>${r.avg.toFixed(1)}</b><span>${plural(r.n, 'отзыв', 'отзыва', 'отзывов')}</span>`; }
   }
-  if (e.target.id === 'checkout') { e.preventDefault(); checkout(); }
+  if (e.target.id === 'checkout') { e.preventDefault(); if (validate(true)) $('#cart-foot-btn').click(); }
 });
 $('#q').addEventListener('focus', renderSuggest);
 $('#q').addEventListener('keydown', e => {
