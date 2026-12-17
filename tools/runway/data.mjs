@@ -5,6 +5,7 @@
 export const WA = '77473614783';            // WhatsApp: 8 747 361 47 83
 export const PHONE_TEXT = '8 747 361 47 83';
 export const PHONE_TEL = '+77473614783';
+export const INSTAGRAM = 'kru.004';           // instagram.com/kru.004
 export const BUNDLE_OFF = 10;               // «бәрін бірге» жеңілдігі, %
 
 const CLOTH = ['S', 'M', 'L', 'XL', 'XXL'];

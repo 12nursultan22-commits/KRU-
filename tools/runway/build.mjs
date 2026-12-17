@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WA, PHONE_TEXT, PHONE_TEL, BUNDLE_OFF, PRODUCTS, CATS, LOOKS, T } from './data.mjs';
+import { WA, PHONE_TEXT, PHONE_TEL, INSTAGRAM, BUNDLE_OFF, PRODUCTS, CATS, LOOKS, T } from './data.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -175,7 +175,7 @@ ${css}</style>
 <dialog id="bag-dialog" aria-labelledby="bag-title">
   <div class="bag-heading"><h2 id="bag-title" ${tx('bagTitle')}>${s('bagTitle')}</h2><button id="close-bag" aria-label="${s('bagClose')}" ${ta([['aria-label', 'bagClose']])}>×</button></div>
   <p class="bag-note" ${tx('bagNote')}>${s('bagNote')}</p>
-  <p class="bag-contact"><span ${tx('address')}>${s('address')}</span><br><span ${tx('hours')}>${s('hours')}</span><br><span ${tx('phoneLabel')}>${s('phoneLabel')}</span> <a href="tel:${PHONE_TEL}">${PHONE_TEXT}</a></p>
+  <p class="bag-contact"><span ${tx('address')}>${s('address')}</span><br><span ${tx('hours')}>${s('hours')}</span><br><span ${tx('phoneLabel')}>${s('phoneLabel')}</span> <a href="tel:${PHONE_TEL}">${PHONE_TEXT}</a><br>Instagram: <a href="https://www.instagram.com/${INSTAGRAM}/" target="_blank" rel="noopener noreferrer">@${INSTAGRAM}</a></p>
   <div id="bag-items"></div>
   <div id="bag-deals"></div>
   <p id="bag-total"></p>
