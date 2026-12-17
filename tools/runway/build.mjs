@@ -121,7 +121,8 @@ const html = `<!DOCTYPE html>
 <meta name="theme-color" content="#ffffff">
 <title>${esc(t0.pageTitle)}</title>
 <meta name="description" content="${esc(t0.metaDesc)}">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/runway/kru-logo-128.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/runway/kru-logo-256.png">
 <link rel="preload" as="image" href="${model(0).s}" fetchpriority="high">
 <!-- Жасалған: tools/runway/build.mjs — мәтін мен тауарды tools/runway/data.mjs ішінде өзгертіңіз -->
 <style>
@@ -129,7 +130,7 @@ ${css}</style>
 </head>
 <body>
 <header class="site-header kru-header-group">
-  <a href="index.html" class="brand" aria-label="${s('brandAria')}" ${ta([['aria-label', 'brandAria']])}><img src="assets/runway/kru-logo.svg" width="68" height="24" alt="KRU"></a>
+  <a href="index.html" class="brand" aria-label="${s('brandAria')}" ${ta([['aria-label', 'brandAria']])}><img src="assets/runway/kru-logo-128.webp" srcset="assets/runway/kru-logo-128.webp 128w, assets/runway/kru-logo-256.webp 256w" sizes="56px" width="56" height="56" alt="KRU — est. 2024"></a>
   <nav aria-label="${s('navAria')}" ${ta([['aria-label', 'navAria']])}>
     <a href="index.html" ${tx('navHome')}>${s('navHome')}</a>
     <a href="index.html#catalog" ${tx('navCatalog')}>${s('navCatalog')}</a>
@@ -174,7 +175,7 @@ ${css}</style>
 <dialog id="bag-dialog" aria-labelledby="bag-title">
   <div class="bag-heading"><h2 id="bag-title" ${tx('bagTitle')}>${s('bagTitle')}</h2><button id="close-bag" aria-label="${s('bagClose')}" ${ta([['aria-label', 'bagClose']])}>×</button></div>
   <p class="bag-note" ${tx('bagNote')}>${s('bagNote')}</p>
-  <p class="bag-contact"><span ${tx('address')}>${s('address')}</span><br><span ${tx('phoneLabel')}>${s('phoneLabel')}</span> <a href="tel:${PHONE_TEL}">${PHONE_TEXT}</a></p>
+  <p class="bag-contact"><span ${tx('address')}>${s('address')}</span><br><span ${tx('hours')}>${s('hours')}</span><br><span ${tx('phoneLabel')}>${s('phoneLabel')}</span> <a href="tel:${PHONE_TEL}">${PHONE_TEXT}</a></p>
   <div id="bag-items"></div>
   <div id="bag-deals"></div>
   <p id="bag-total"></p>
