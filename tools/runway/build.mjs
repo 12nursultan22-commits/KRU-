@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WA, PHONE_TEXT, PHONE_TEL, INSTAGRAM, BUNDLE_OFF, PRODUCTS, CATS, LOOKS, T } from './data.mjs';
+import { WA, PHONE_TEXT, PHONE_TEL, INSTAGRAM, PRODUCTS, CATS, LOOKS, T } from './data.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -16,15 +16,13 @@ const byId = id => PRODUCTS.find(p => p.id === id);
 const pad = n => String(n).padStart(2, '0');
 const wa = text => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
 const model = i => ({ s: `assets/runway/look-${i + 1}-640.webp`, l: `assets/runway/look-${i + 1}-1080.webp` });
-const photo = p => `assets/img/photo-${p.img}-500.webp`;
+const photo = p => `assets/runway/products/${p.key}.webp`;
 const variants = p => p.sizes.map((s, i) => ({ id: p.id * 100 + i + 1, a: true, o: [s] }));
 
 // ---------- flat string table per language ----------
 const STR = {};
 for (const lang of Object.keys(T)) {
   const t = T[lang], S = { ...t };
-  S.pieces3 = fill(t.pieces, { n: 3 });
-  S.bundleNote = fill(t.bundleNote, { off: BUNDLE_OFF });
   for (const p of PRODUCTS) {
     const name = p[lang];
     Object.assign(S, {
@@ -43,16 +41,33 @@ for (const lang of Object.keys(T)) {
     S[`look.${i}.label`] = `${t.lookWord} ${i + 1}: ${name}`;
     S[`look.${i}.tick`] = `\u00a0\u00a0${name}`;
     S[`look.${i}.zoom`] = fill(t.zoom, { name });
-    S[`look.${i}.ctaM`] = fill(t.ctaM, { price: fmt(bundle(look).now) });
+    const b = bundle(look), n = look.items.length;
+    S[`look.${i}.ctaM`] = b.priced ? fill(t.ctaM, { price: fmt(b.now) }) : t.ctaAdd;
+    S[`look.${i}.note`] = b.priced ? fill(t.bundleNote, { n }) : t.bundleAsk;
+    S[`look.${i}.pieces`] = fill(t.pieces, { n });
     look.items.forEach((id, n) => { S[`pin.${i}.${n + 1}`] = `${n + 1}: ${byId(id)[lang]}`; });
   });
   S.waHref = wa(t.waHello);
   STR[lang] = S;
 }
 function bundle(look) {
-  const was = look.items.reduce((a, id) => a + byId(id).price, 0);
-  return { was, now: Math.round(was * (100 - BUNDLE_OFF)) / 100 };
+  const ps = look.items.map(byId), priced = ps.every(p => p.price != null);
+  return { priced, now: ps.reduce((a, p) => a + (p.price || 0), 0), was: ps.reduce((a, p) => a + (p.was || p.price || 0), 0) };
 }
+// нүктелер: суреттің % бойынша, киімнің түріне қарай
+function pinPos(look) {
+  const hasOuter = look.items.some(id => byId(id).cat === 'outer');
+  return look.items.map(id => {
+    const c = byId(id).cat;
+    if (c === 'outer') return [42, 31];
+    if (c === 'top') return hasOuter ? [50, 16] : [50, 27];
+    if (c === 'pants') return [44, 62];
+    return [45, 96];
+  });
+}
+const priceHtml = p => p.price == null
+  ? `<span ${tx('askPrice')}>${s('askPrice')}</span>`
+  : (p.was ? `<s>${fmt(p.was)}</s>` : '') + `<span>${fmt(p.price)}</span>`;
 const s = k => { const v = STR[L0][k]; if (v == null) throw new Error('missing string ' + k); return esc(v); };
 const tx = k => `data-t="${k}"`;                     // textContent
 const ta = (pairs) => `data-ta="${pairs.map(([a, k]) => `${a}=${k}`).join(';')}"`; // attributes
@@ -80,7 +95,7 @@ function body(look, i) {
 function hero(look, i) {
   const m = model(i);
   const pins = look.items.map((id, n) => {
-    const [x, y] = look.pins[n];
+    const [x, y] = pinPos(look)[n];
     return `<button class="rw__pin" data-rw-pin="${n + 1}" data-tip="${s(`p.${id}.name`)}" style="left:${x}%; top:${y}%; --pi:${n + 1}" aria-label="${s(`pin.${i}.${n + 1}`)}" ${ta([['data-tip', `p.${id}.name`], ['aria-label', `pin.${i}.${n + 1}`]])} tabindex="-1"><span class="rw__pin-dot">${n + 1}</span></button>`;
   }).join('');
   return `<div class="rw__hero${i === 0 ? ' is-on' : ''}" data-rw-hero data-index="${i}" data-name="${s(`look.${i}.name`)}" data-label="${s(`look.${i}.label`)}" ${ta([['data-name', `look.${i}.name`], ['data-label', `look.${i}.label`]])} data-probe="${m.s}"${i ? ' aria-hidden="true"' : ''}><div class="rw__morph"><span class="rw__shadow"></span><div class="rw__figure" style="--rw-ar: 0.5625"><div class="rw__art"><img src="${m.s}" srcset="${m.s} 640w, ${m.l} 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="${s(`look.${i}.name`)}" ${ta([['alt', `look.${i}.name`]])}><button class="rw__zoom" data-rw-zoom aria-label="${s(`look.${i}.zoom`)}" ${ta([['aria-label', `look.${i}.zoom`]])} tabindex="${i === 0 ? 0 : -1}"></button><div class="rw__pins">${pins}</div></div></div></div></div>`;
@@ -89,23 +104,21 @@ function tick(look, i) {
   return `<button class="rw__tick" data-rw-tick="${i}" aria-current="${i === 0}" aria-label="${s(`look.${i}.label`)}" ${ta([['aria-label', `look.${i}.label`]])}><span class="rw__tick-bar"></span><span class="rw__tick-label">${pad(i + 1)}<span class="rw__tick-name" ${tx(`look.${i}.tick`)}>${s(`look.${i}.tick`)}</span></span></button>`;
 }
 function item(look, i, id, n) {
-  const p = byId(id), h400 = Math.round(p.h * 400 / 500), h160 = Math.round(p.h * 160 / 500);
+  const p = byId(id), h400 = 500, h160 = 200;
   const pid = `Picker-${SID}-${look.key}-${n}`, oname = `Opt-${SID}-${look.key}-${n}-1`;
   const tag = look.tag === n ? `<span class="rw__tag"><span class="rw__tag-text" ${tx('tagNew')}>${s('tagNew')}</span></span>` : '';
   const pills = p.sizes.map((v, k) => `<label class="rw__pill"><input type="radio" name="${oname}" value="${v}" data-rw-option="0"${k === 0 ? ' checked' : ''}><span class="rw__pill-label">${v}</span></label>`).join('');
-  return `<li class="rw__item" data-rw-card="${n}" style="--i:${n}" data-title="${s(`p.${id}.name`)}" ${ta([['data-title', `p.${id}.name`]])} data-product="${id}">${tag}<a class="rw__media" href="${s(`p.${id}.ask`)}" ${ta([['href', `p.${id}.ask`]])} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="${photo(p)}" width="400" height="${h400}" loading="lazy" decoding="async" alt=""><span class="rw__num">${n}</span></a><div class="rw__info"><span class="rw__type" ${tx(`p.${id}.type`)}>${s(`p.${id}.type`)}</span><a class="rw__name" href="${s(`p.${id}.ask`)}" ${ta([['href', `p.${id}.ask`]])} target="_blank" rel="noopener noreferrer" ${tx(`p.${id}.name`)}>${s(`p.${id}.name`)}</a><span class="rw__price"><span>${fmt(p.price)}</span></span></div><button class="rw__add" data-rw-add aria-expanded="false" aria-controls="${pid}" aria-label="${s(`p.${id}.addTo`)}" data-added-label="${s(`p.${id}.addedTo`)}" ${ta([['aria-label', `p.${id}.addTo`], ['data-added-label', `p.${id}.addedTo`]])}>${svg.plus}${svg.check}${svg.spin}</button><div class="rw__picker" id="${pid}" data-rw-picker hidden><div class="rw__picker-head"><img class="rw__picker-thumb" src="${photo(p)}" width="160" height="${h160}" loading="lazy" decoding="async" alt=""><span class="rw__picker-title"><span class="rw__picker-name" ${tx(`p.${id}.name`)}>${s(`p.${id}.name`)}</span><span class="rw__picker-price">${fmt(p.price)}</span></span><button class="rw__pick-close" data-rw-pick-close aria-label="${s('close')}" ${ta([['aria-label', 'close']])}>${svg.x}</button></div><fieldset class="rw__opt"><legend class="rw__opt-name" ${tx(`p.${id}.legend`)}>${s(`p.${id}.legend`)}</legend><div class="rw__opt-values">${pills}</div></fieldset><button class="rw__confirm" data-rw-confirm><span data-rw-confirm-label ${tx('confirm')}>${s('confirm')}</span><span class="rw__sr" ${tx(`p.${id}.sr`)}>${s(`p.${id}.sr`)}</span></button><script type="application/json" data-rw-variants>${JSON.stringify(variants(p))}</script></div></li>`;
+  return `<li class="rw__item" data-rw-card="${n}" style="--i:${n}" data-title="${s(`p.${id}.name`)}" ${ta([['data-title', `p.${id}.name`]])} data-product="${id}">${tag}<a class="rw__media" href="${s(`p.${id}.ask`)}" ${ta([['href', `p.${id}.ask`]])} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="${photo(p)}" width="400" height="${h400}" loading="lazy" decoding="async" alt=""><span class="rw__num">${n}</span></a><div class="rw__info"><span class="rw__type" ${tx(`p.${id}.type`)}>${s(`p.${id}.type`)}</span><a class="rw__name" href="${s(`p.${id}.ask`)}" ${ta([['href', `p.${id}.ask`]])} target="_blank" rel="noopener noreferrer" ${tx(`p.${id}.name`)}>${s(`p.${id}.name`)}</a><span class="rw__price">${priceHtml(p)}</span></div><button class="rw__add" data-rw-add aria-expanded="false" aria-controls="${pid}" aria-label="${s(`p.${id}.addTo`)}" data-added-label="${s(`p.${id}.addedTo`)}" ${ta([['aria-label', `p.${id}.addTo`], ['data-added-label', `p.${id}.addedTo`]])}>${svg.plus}${svg.check}${svg.spin}</button><div class="rw__picker" id="${pid}" data-rw-picker hidden><div class="rw__picker-head"><img class="rw__picker-thumb" src="${photo(p)}" width="160" height="${h160}" loading="lazy" decoding="async" alt=""><span class="rw__picker-title"><span class="rw__picker-name" ${tx(`p.${id}.name`)}>${s(`p.${id}.name`)}</span><span class="rw__picker-price">${p.price == null ? `<span ${tx('askPrice')}>${s('askPrice')}</span>` : fmt(p.price)}</span></span><button class="rw__pick-close" data-rw-pick-close aria-label="${s('close')}" ${ta([['aria-label', 'close']])}>${svg.x}</button></div><fieldset class="rw__opt"><legend class="rw__opt-name" ${tx(`p.${id}.legend`)}>${s(`p.${id}.legend`)}</legend><div class="rw__opt-values">${pills}</div></fieldset><button class="rw__confirm" data-rw-confirm><span data-rw-confirm-label ${tx('confirm')}>${s('confirm')}</span><span class="rw__sr" ${tx(`p.${id}.sr`)}>${s(`p.${id}.sr`)}</span></button><script type="application/json" data-rw-variants>${JSON.stringify(variants(p))}</script></div></li>`;
 }
 function panel(look, i) {
   const b = bundle(look);
-  return `<div class="rw__look-panel${i === 0 ? ' is-in' : ''}" data-rw-panel="${i}"${i ? ' hidden' : ''}><div class="rw__mhead"><span class="rw__mhead-title" ${tx(`look.${i}.name`)}>${s(`look.${i}.name`)}</span><span class="rw__label" ${tx('pieces3')}>${s('pieces3')}</span></div><ul class="rw__items" role="list">${look.items.map((id, n) => item(look, i, id, n + 1)).join('')}</ul><div class="rw__bundle has-rule"><p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p><div class="rw__bundle-row"><span class="rw__bundle-copy"><span class="rw__bundle-title" ${tx('bundleTitle')}>${s('bundleTitle')}</span><span class="rw__bundle-note" ${tx('bundleNote')}>${s('bundleNote')}</span></span><span class="rw__bundle-price"><s>${fmt(b.was)}</s><strong>${fmt(b.now)}</strong></span></div><button class="rw__cta" data-rw-all><span class="rw__cta-add" ${tx('ctaAdd')}>${s('ctaAdd')}</span><span class="rw__cta-m" ${tx(`look.${i}.ctaM`)}>${s(`look.${i}.ctaM`)}</span><span class="rw__cta-done" ${tx('ctaDone')}>${s('ctaDone')}</span>${svg.ctaArrow}${svg.ctaSpin}</button></div><template data-rw-pieces-text ${tx('pieces3')}>${s('pieces3')}</template></div>`;
+  return `<div class="rw__look-panel${i === 0 ? ' is-in' : ''}" data-rw-panel="${i}"${i ? ' hidden' : ''}><div class="rw__mhead"><span class="rw__mhead-title" ${tx(`look.${i}.name`)}>${s(`look.${i}.name`)}</span><span class="rw__label" ${tx(`look.${i}.pieces`)}>${s(`look.${i}.pieces`)}</span></div><ul class="rw__items" role="list">${look.items.map((id, n) => item(look, i, id, n + 1)).join('')}</ul><div class="rw__bundle has-rule"><p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p><div class="rw__bundle-row"><span class="rw__bundle-copy"><span class="rw__bundle-title" ${tx('bundleTitle')}>${s('bundleTitle')}</span><span class="rw__bundle-note" ${tx(`look.${i}.note`)}>${s(`look.${i}.note`)}</span></span>${b.priced ? `<span class="rw__bundle-price">${b.was > b.now ? `<s>${fmt(b.was)}</s>` : ''}<strong>${fmt(b.now)}</strong></span>` : ''}</div><button class="rw__cta" data-rw-all><span class="rw__cta-add" ${tx('ctaAdd')}>${s('ctaAdd')}</span><span class="rw__cta-m" ${tx(`look.${i}.ctaM`)}>${s(`look.${i}.ctaM`)}</span><span class="rw__cta-done" ${tx('ctaDone')}>${s('ctaDone')}</span>${svg.ctaArrow}${svg.ctaSpin}</button></div><template data-rw-pieces-text ${tx(`look.${i}.pieces`)}>${s(`look.${i}.pieces`)}</template></div>`;
 }
 
 const tokens = `--rw-c-stage:#ffffff;--rw-c-panel:#ffffff;--rw-c-text:#151413;--rw-c-muted:#66625c;--rw-c-accent:#0e0e0e;--rw-c-on-accent:#ffffff;--rw-c-line:#c8c8c8;--rw-card:#DFDFDF;--rw-hf:var(--font-heading--family, inherit);--rw-hw:400;--rw-h-d:46px;--rw-h-m:24px;--rw-sub-d:12px;--rw-sub-m:12px;--rw-eyebrow-d:11px;--rw-eyebrow-m:10px;--rw-label-d:10px;--rw-label-m:9px;--rw-chip-d:17px;--rw-chip-m:18px;--rw-ph-d:18px;--rw-ph-m:16px;--rw-pt-size-d:13px;--rw-pt-size-m:12px;--rw-price-d:12px;--rw-price-m:12px;--rw-opt-d:11px;--rw-opt-m:11px;--rw-total-d:16px;--rw-total-m:16px;--rw-thumb-d:92px;--rw-thumb-m:62px;--rw-tag-top:18px;--rw-tag-left:0px;--rw-thumb-radius:0px;--rw-morph:900ms;--rw-bar-r:20px;--rw-panel-w:380px;--rw-panel-pad-d:32px;--rw-radius:0px;--rw-max:none;--rw-speed:5s;--rw-ax:40%;--rw-btn-radius:0px;--rw-pill-radius:30px;--rw-add-radius:20px`;
 
 const catalog = {
   wa: WA,
-  off: BUNDLE_OFF,
-  looks: LOOKS.map(l => l.items),
   items: PRODUCTS.map(p => ({ id: p.id, price: p.price, image: photo(p), sizes: p.sizes, variants: variants(p) })),
 };
 
@@ -166,7 +179,7 @@ ${css}</style>
   </div>
 </div>
 <div class="rw__panel has-rule"><div class="rw__panel-inner">
-  <div class="rw__panel-head"><h3 class="rw__panel-title" ${tx('panelTitle')}>${s('panelTitle')}</h3><span class="rw__label" data-rw-pieces>${s('pieces3')}</span></div>
+  <div class="rw__panel-head"><h3 class="rw__panel-title" ${tx('panelTitle')}>${s('panelTitle')}</h3><span class="rw__label" data-rw-pieces>${s('look.0.pieces')}</span></div>
   ${LOOKS.map(panel).join('\n  ')}
 </div></div>
 </div></div>
@@ -177,10 +190,8 @@ ${css}</style>
   <p class="bag-note" ${tx('bagNote')}>${s('bagNote')}</p>
   <p class="bag-contact"><span ${tx('address')}>${s('address')}</span><br><span ${tx('hours')}>${s('hours')}</span><br><span ${tx('delivery')}>${s('delivery')}</span><br><span ${tx('phoneLabel')}>${s('phoneLabel')}</span> <a href="tel:${PHONE_TEL}">${PHONE_TEXT}</a><br>Instagram: <a href="https://www.instagram.com/${INSTAGRAM}/" target="_blank" rel="noopener noreferrer">@${INSTAGRAM}</a></p>
   <div id="bag-items"></div>
-  <div id="bag-deals"></div>
   <p id="bag-total"></p>
   <a id="bag-wa" href="${s('waHref')}" target="_blank" rel="noopener noreferrer">${svg.wa}<span ${tx('waMain')}>${s('waMain')}</span></a>
-  <a class="bag-credits" href="credits.html" ${tx('credits')}>${s('credits')}</a>
 </dialog>
 <div id="bag-status" role="status" aria-live="polite"></div>
 <script>

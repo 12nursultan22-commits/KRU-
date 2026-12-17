@@ -6,42 +6,45 @@ export const WA = '77473614783';            // WhatsApp: 8 747 361 47 83
 export const PHONE_TEXT = '8 747 361 47 83';
 export const PHONE_TEL = '+77473614783';
 export const INSTAGRAM = 'kru.004';           // instagram.com/kru.004
-export const BUNDLE_OFF = 10;               // «бәрін бірге» жеңілдігі, %
 
 const CLOTH = ['S', 'M', 'L', 'XL', 'XXL'];
 const SHOES = ['40', '41', '42', '43', '44', '45'];
 
-// img — assets/img/photo-<img>-500.webp ; w/h — сол файлдың өлшемі
+// Тауарлар @kru.004 Instagram жазбаларынан. price — бағасы жазылғандары ғана (тг); null → «Бағасын WhatsApp-та сұраңыз».
+// was — жеңілдікке дейінгі баға. img — assets/runway/products/<key>.webp (400×500, Instagram кадрынан кесілген).
+// draw — модель суретіндегі түрі мен түсі (tools/runway/figures.mjs).
 export const PRODUCTS = [
-  { id: 1,  key: 'tee-white',     kk: 'Ақ футболка',               ru: 'Футболка белая',            cat: 'tee',   price: 7990,  img: 'f64814717',  h: 328, sizes: CLOTH },
-  { id: 2,  key: 'tee-black',     kk: 'Қара футболка',             ru: 'Футболка чёрная',           cat: 'tee',   price: 7990,  img: 'f130914366', h: 750, sizes: CLOTH },
-  { id: 3,  key: 'bomber-red',    kk: 'Қызыл бомбер',              ru: 'Бомбер красный',            cat: 'outer', price: 29990, img: 'f118273584', h: 500, sizes: CLOTH },
-  { id: 4,  key: 'denim-jacket',  kk: 'Джинсы күрте',              ru: 'Джинсовая куртка',          cat: 'outer', price: 27990, img: 'f194512665', h: 334, sizes: CLOTH },
-  { id: 5,  key: 'chinos-olive',  kk: 'Зәйтүн түсті чинос',        ru: 'Чиносы оливковые',          cat: 'pants', price: 16990, img: 'f107286888', h: 375, sizes: CLOTH },
-  { id: 6,  key: 'jeans-indigo',  kk: 'Индиго түзу джинсы',        ru: 'Джинсы прямые индиго',      cat: 'pants', price: 18990, img: 'f27105553',  h: 750, sizes: CLOTH },
-  { id: 7,  key: 'chelsea-lug',   kk: 'Қалың табанды челси',       ru: 'Челси на толстой подошве',  cat: 'shoes', price: 39990, img: 'f151895155', h: 750, sizes: SHOES },
-  { id: 8,  key: 'chelsea-leather', kk: 'Былғары челси',           ru: 'Челси кожаные',             cat: 'shoes', price: 36990, img: 'f40416246',  h: 313, sizes: SHOES },
-  { id: 9,  key: 'sneakers-white', kk: 'Ақ кеды',                  ru: 'Кеды белые',                cat: 'shoes', price: 24990, img: 'f184936789', h: 375, sizes: SHOES },
-  { id: 10, key: 'loafers-blue',  kk: 'Көк замша лоферлер',        ru: 'Лоферы замшевые синие',     cat: 'shoes', price: 34990, img: 'f109682605', h: 667, sizes: SHOES },
-  { id: 12, key: 'loafers-penny', kk: 'Қоңыр пенни-лоферлер',      ru: 'Пенни-лоферы коричневые',   cat: 'shoes', price: 32990, img: 'f118422551', h: 667, sizes: SHOES },
+  { id: 1,  key: 'kurte',           kk: 'Күрте',                        ru: 'Куртка',                         cat: 'outer', price: 44000, was: 55000, sizes: CLOTH, draw: { t: 'jacket',   c: '#4a3527' } },
+  { id: 2,  key: 'vodolazka-grey',  kk: 'Сұр водолазка',                ru: 'Водолазка серая',                cat: 'top',   price: 15900, sizes: CLOTH, draw: { t: 'sweater',  c: '#7d7f80', neck: 'turtle' } },
+  { id: 3,  key: 'slacks',          kk: 'Қара слаксы',                  ru: 'Слаксы чёрные',                  cat: 'pants', price: 18900, sizes: CLOTH, draw: { t: 'trousers', c: '#1f1f22' } },
+  { id: 4,  key: 'shoes-look',      kk: 'Былғары аяқ киім',             ru: 'Кожаная обувь',                  cat: 'shoes', price: 49900, sizes: SHOES, draw: { t: 'loafer',   c: '#1b1b1b' } },
+  { id: 5,  key: 'shoes-tr',        kk: 'Бауы бар былғары аяқ киім, Түркия', ru: 'Кожаная обувь на шнурках, Турция', cat: 'shoes', price: 47200, was: 59000, sizes: SHOES, draw: { t: 'loafer', c: '#141414' } },
+  { id: 6,  key: 'hoodie',          kk: 'Бордо худи',                   ru: 'Худи бордовое',                  cat: 'top',   price: null, sizes: CLOTH, draw: { t: 'hoodie',   c: '#7b3a4c' } },
+  { id: 7,  key: 'boots-zip',       kk: 'Молниялы былғары бәтеңке',     ru: 'Кожаные ботинки на молнии',      cat: 'shoes', price: null, sizes: SHOES, draw: { t: 'chelsea',  c: '#151515' } },
+  { id: 8,  key: 'vodolazka-bordo', kk: 'Бордо водолазка',              ru: 'Водолазка бордовая',             cat: 'top',   price: null, sizes: CLOTH, draw: { t: 'sweater',  c: '#741f35', neck: 'turtle' } },
+  { id: 9,  key: 'trousers-grey',   kk: 'Сұр шалбар',                   ru: 'Брюки серые',                    cat: 'pants', price: null, sizes: CLOTH, draw: { t: 'trousers', c: '#5d6577' } },
+  { id: 10, key: 'sweater-zip',     kk: 'Молниялы сұр свитер',          ru: 'Серый свитер на молнии',         cat: 'top',   price: null, sizes: CLOTH, draw: { t: 'sweater',  c: '#8b8b8b', neck: 'zip' } },
+  { id: 11, key: 'sneakers-brown',  kk: 'Қоңыр былғары кроссовка',      ru: 'Кожаные кроссовки коричневые',   cat: 'shoes', price: null, sizes: SHOES, draw: { t: 'sneaker',  c: '#4a3a30' } },
+  { id: 12, key: 'knit-kru',        kk: 'KRU трикотаж свитері',         ru: 'Трикотажный свитер KRU',         cat: 'top',   price: null, sizes: CLOTH, draw: { t: 'sweater',  c: '#4b3426', logo: true } },
+  { id: 13, key: 'slipon',          kk: 'Ақ табанды былғары слипон',    ru: 'Кожаные слипоны на белой подошве', cat: 'shoes', price: null, sizes: SHOES, draw: { t: 'sneaker', c: '#1a1a1a' } },
+  { id: 14, key: 'sneakers-black',  kk: 'Қара былғары кроссовка',       ru: 'Кожаные кроссовки чёрные',       cat: 'shoes', price: null, sizes: SHOES, draw: { t: 'sneaker',  c: '#161616' } },
 ];
 
 export const CATS = {
-  tee:   { kk: 'Футболка',  ru: 'Футболка' },
-  outer: { kk: 'Күрте',     ru: 'Куртка' },
-  pants: { kk: 'Шалбар',    ru: 'Брюки' },
-  shoes: { kk: 'Аяқ киім',  ru: 'Обувь' },
+  top:   { kk: 'Жоғарғы киім', ru: 'Верх' },
+  outer: { kk: 'Күрте',        ru: 'Куртка' },
+  pants: { kk: 'Шалбар',       ru: 'Брюки' },
+  shoes: { kk: 'Аяқ киім',     ru: 'Обувь' },
 };
 
-// figure — модель суретіне не киілгені (kru.js сызбасының id-лері); items — панельдегі тізім (реті = нүкте нөмірі)
-// pins — нүктенің орны, суреттің % бойынша; tag — «Жаңа» белгісі тұратын қатар
+// items — панельдегі реті = нүкте нөмірі; tag — «Жаңа» белгісі тұратын қатар (1-ден); skin/hair — модель суреті
 export const LOOKS = [
-  { key: 'qala',    kk: 'Қала күні',     ru: 'Городской день',    items: [1, 6, 9],  figure: { top: 1, bottom: 6, shoes: 9 },             skin: '#c8926c', hair: '#241a13', pins: [[50, 27], [44, 62], [45, 96]] },
-  { key: 'kesh',    kk: 'Кешкі серуен',  ru: 'Вечерняя прогулка', items: [3, 6, 7],  figure: { top: 1, outer: 3, bottom: 6, shoes: 7 }, skin: '#b9825c', hair: '#1a120d', pins: [[42, 31], [44, 62], [45, 95]], tag: 1 },
-  { key: 'jumys',   kk: 'Жұмыс аптасы',  ru: 'Рабочая неделя',    items: [4, 5, 10], figure: { top: 2, outer: 4, bottom: 5, shoes: 10 }, skin: '#d3a07a', hair: '#3a2718', pins: [[42, 31], [44, 62], [45, 96]], tag: 3 },
-  { key: 'demalys', kk: 'Демалыс',       ru: 'Выходной',          items: [2, 5, 9],  figure: { top: 2, bottom: 5, shoes: 9 },             skin: '#c08a63', hair: '#241a13', pins: [[50, 27], [44, 62], [45, 96]] },
-  { key: 'klassika', kk: 'Классика',     ru: 'Классика',          items: [1, 5, 12], figure: { top: 1, bottom: 5, shoes: 12 },            skin: '#cf9a72', hair: '#2b1d14', pins: [[50, 27], [44, 62], [45, 96]] },
-  { key: 'tungi',   kk: 'Түнгі қала',    ru: 'Ночной город',      items: [2, 6, 8],  figure: { top: 2, bottom: 6, shoes: 8 },             skin: '#b47c57', hair: '#140e0a', pins: [[50, 27], [44, 62], [45, 96]] },
+  { key: 'jana',    kk: 'Жаңа топтама',   ru: 'Новая коллекция',   items: [1, 2, 3, 4],  skin: '#c8926c', hair: '#1a120d' },
+  { key: 'qys',     kk: 'Қысқы күн',      ru: 'Зимний день',       items: [6, 3, 7],     skin: '#b9825c', hair: '#1a120d' },
+  { key: 'kesh',    kk: 'Кешкі кездесу',  ru: 'Вечерняя встреча',  items: [8, 9, 5],     skin: '#c08a63', hair: '#140e0a' },
+  { key: 'jumys',   kk: 'Жұмыс аптасы',   ru: 'Рабочая неделя',    items: [10, 3, 11],   skin: '#d3a07a', hair: '#241a13', tag: 1 },
+  { key: 'demalys', kk: 'Демалыс',        ru: 'Выходной',          items: [12, 9, 13],   skin: '#cf9a72', hair: '#2b1d14', tag: 1 },
+  { key: 'qala',    kk: 'Қала',           ru: 'Город',             items: [2, 3, 14],    skin: '#b47c57', hair: '#1a120d' },
 ];
 
 // Барлық мәтін / все тексты
@@ -64,6 +67,8 @@ export const T = {
     lookWord: 'Образ',
     panelTitle: 'Бұл образда',
     pieces: '[n] зат',
+    askPrice: 'Бағасын WhatsApp-та сұраңыз',
+    askShort: 'бағасы WhatsApp-та',
     tagNew: 'Жаңа',
     addTo: 'Себетке қосу: [name]', addedTo: 'Себетте: [name]',
     confirm: 'Себетке қосу',
@@ -73,7 +78,8 @@ export const T = {
     msgError: 'Себетке қосылмады. Қайтадан көріңіз.',
     soldOut: 'Таусылды',
     bundleTitle: 'Образды толық жина',
-    bundleNote: 'Үшеуін бірге алсаңыз — [off]% жеңілдік',
+    bundleNote: 'Образдағы [n] зат бірге',
+    bundleAsk: 'Кейбір заттың бағасын WhatsApp-та нақтылаңыз',
     ctaAdd: 'Толық образды себетке', ctaM: 'Толық образ — [price]', ctaDone: 'Толық образ себетте',
     lbAria: 'Образды көру', zoom: 'Образды көру: [name]', lbHint: 'Нүктені бас — затты көр',
     toastOne: 'Зат себетке қосылды', toastMany: 'Образ себетке қосылды',
@@ -88,7 +94,8 @@ export const T = {
     rowAsk: 'WhatsApp-та сұрау ↗',
     remove: 'Өшіру: [name]',
     total: 'Жиыны [sum]',
-    deal: 'Толық образ «[name]»: −[off]% (−[sum])',
+    totalPlus: 'Жиыны [sum] + бағасы сұралатын заттар',
+    totalAsk: 'Бағасы WhatsApp-та нақтыланады',
     credits: 'Фото авторлары',
     waHello: 'Сәлеметсіз бе! KRU сайтынан жазып отырмын.',
     waOrder: 'Сәлеметсіз бе! KRU сайтынан тапсырыс:',
@@ -115,6 +122,8 @@ export const T = {
     lookWord: 'Образ',
     panelTitle: 'В этом образе',
     pieces: '[n] вещи',
+    askPrice: 'Цену уточняйте в WhatsApp',
+    askShort: 'цена в WhatsApp',
     tagNew: 'Новинка',
     addTo: 'В корзину: [name]', addedTo: 'В корзине: [name]',
     confirm: 'В корзину',
@@ -124,7 +133,8 @@ export const T = {
     msgError: 'Не удалось добавить в корзину. Попробуйте ещё раз.',
     soldOut: 'Нет в наличии',
     bundleTitle: 'Соберите образ целиком',
-    bundleNote: 'Все три вместе — скидка [off]%',
+    bundleNote: '[n] вещи образа вместе',
+    bundleAsk: 'Цену некоторых вещей уточните в WhatsApp',
     ctaAdd: 'Весь образ в корзину', ctaM: 'Весь образ — [price]', ctaDone: 'Весь образ в корзине',
     lbAria: 'Просмотр образа', zoom: 'Смотреть образ: [name]', lbHint: 'Нажмите на точку — увидите вещь',
     toastOne: 'Вещь добавлена в корзину', toastMany: 'Образ добавлен в корзину',
@@ -139,7 +149,8 @@ export const T = {
     rowAsk: 'Спросить в WhatsApp ↗',
     remove: 'Удалить: [name]',
     total: 'Итого [sum]',
-    deal: 'Весь образ «[name]»: −[off]% (−[sum])',
+    totalPlus: 'Итого [sum] + вещи с ценой по запросу',
+    totalAsk: 'Цена уточняется в WhatsApp',
     credits: 'Авторы фото',
     waHello: 'Здравствуйте! Пишу с сайта KRU.',
     waOrder: 'Здравствуйте! Заказ с сайта KRU:',

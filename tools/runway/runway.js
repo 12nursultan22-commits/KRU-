@@ -43,7 +43,7 @@ const bag = {
   host: null,
   init() {
     for (const item of DATA.catalog.items) {
-      if (typeof item.id !== 'number' || !Number.isFinite(item.price) || item.price < 0 || !Array.isArray(item.variants)) throw new Error('catalog');
+      if (typeof item.id !== 'number' || (item.price !== null && (!Number.isFinite(item.price) || item.price < 0)) || !Array.isArray(item.variants)) throw new Error('catalog');
       for (const v of item.variants) {
         if (!Number.isSafeInteger(v.id) || typeof v.a !== 'boolean' || !Array.isArray(v.o) || !v.o.every(x => typeof x === 'string')) throw new Error('catalog');
         this.vmap.set(v.id, { item, v });
@@ -53,7 +53,6 @@ const bag = {
     this.dialog = document.getElementById('bag-dialog');
     this.list = document.getElementById('bag-items');
     this.total = document.getElementById('bag-total');
-    this.dealsEl = document.getElementById('bag-deals');
     this.wa = document.getElementById('bag-wa');
     this.status = document.getElementById('bag-status');
     document.getElementById('open-bag')?.addEventListener('click', () => { this.render(); this.dialog.showModal(); });
@@ -86,20 +85,18 @@ const bag = {
     this.save(); this.render();
     this.toast(items.length > 1 ? tr('toastMany') : tr('toastOne'));
   },
-  full() { return this.entries.reduce((a, x) => a + this.vmap.get(x.id).item.price * x.quantity, 0); },
-  // a whole look in the bag gets the bundle price shown on the page (each look once)
-  deals() {
-    const have = new Set(this.entries.map(x => this.vmap.get(x.id).item.id));
-    const byId = id => DATA.catalog.items.find(i => i.id === id);
-    return DATA.catalog.looks.map((ids, look) => ({ look, ids })).filter(l => l.ids.every(id => have.has(id)))
-      .map(l => ({ look: l.look, cut: Math.round(l.ids.reduce((a, id) => a + byId(id).price, 0) * DATA.catalog.off) / 100 }));
+  sum() { return this.entries.reduce((a, x) => a + (this.vmap.get(x.id).item.price || 0) * x.quantity, 0); },
+  unpriced() { return this.entries.some(x => this.vmap.get(x.id).item.price == null); },
+  price(item, q) { return item.price == null ? tr('askShort') : fmt(item.price * q); },
+  totalText() {
+    const sum = this.sum();
+    if (!this.unpriced()) return tr('total', { sum: fmt(sum) });
+    return sum ? tr('totalPlus', { sum: fmt(sum) }) : tr('totalAsk');
   },
-  sum() { return this.full() - this.deals().reduce((a, d) => a + d.cut, 0); },
-  dealLines() { return this.deals().map(d => tr('deal', { name: tr(`look.${d.look}.name`), off: DATA.catalog.off, sum: fmt(d.cut) })); },
   waText() {
     if (!this.entries.length) return tr('waHello');
-    const lines = this.entries.map((x, i) => { const { item, v } = this.vmap.get(x.id); return tr('waLine', { i: i + 1, name: tr(`p.${item.id}.name`), size: v.o[0], q: x.quantity, price: fmt(item.price * x.quantity) }); });
-    return [tr('waOrder'), '', ...lines, '', ...this.dealLines(), tr('waTotal', { sum: fmt(this.sum()) })].join('\n');
+    const lines = this.entries.map((x, i) => { const { item, v } = this.vmap.get(x.id); return tr('waLine', { i: i + 1, name: tr(`p.${item.id}.name`), size: v.o[0], q: x.quantity, price: this.price(item, x.quantity) }); });
+    return [tr('waOrder'), '', ...lines, '', this.totalText()].join('\n');
   },
   render() {
     if (!this.list) return;
@@ -119,15 +116,14 @@ const bag = {
         const img = document.createElement('img'); img.src = item.image; img.alt = name; img.width = 60; img.height = 80; img.loading = 'lazy';
         const info = document.createElement('div');
         const h = document.createElement('h3'); h.textContent = name;
-        const meta = document.createElement('p'); meta.textContent = tr('row', { size: v.o[0], q: x.quantity, price: fmt(item.price * x.quantity) });
+        const meta = document.createElement('p'); meta.textContent = tr('row', { size: v.o[0], q: x.quantity, price: this.price(item, x.quantity) });
         const a = document.createElement('a'); a.href = url.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = tr('rowAsk');
         info.append(h, meta, a);
         const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '×'; rm.dataset.remove = String(x.id); rm.setAttribute('aria-label', tr('remove', { name }));
         row.append(img, info, rm); this.list.append(row);
       }
-      this.total.textContent = tr('total', { sum: fmt(this.sum()) });
+      this.total.textContent = this.totalText();
     }
-    if (this.dealsEl) this.dealsEl.replaceChildren(...this.dealLines().map(t => { const p = document.createElement('p'); p.className = 'bag-deal'; p.textContent = t; return p; }));
     if (this.wa) this.wa.href = waUrl(this.waText());
   },
   toast(text) {
