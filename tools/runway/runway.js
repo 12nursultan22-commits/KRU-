@@ -835,6 +835,7 @@ class RunwaySection extends HTMLElement {
 /* ================= boot ================= */
 bag.init();
 document.querySelectorAll('.lang [data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+document.querySelectorAll('[data-open-contact]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); bag.render(); bag.dialog.showModal(); }));
 if (LANG !== DATA.lang0) applyLang(LANG);
 customElements.define('runway-section', RunwaySection);
 })();

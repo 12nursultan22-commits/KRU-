@@ -434,3 +434,6 @@ runway-section.rw--js.is-revealed .rw__controls{opacity:1;transition:opacity 1.2
   .rw__item.is-added .rw__i-check path{stroke-dashoffset:0}
   .rw__tick,.rw__tick-bar,.rw__tick-bar::after,.rw__icon::before,.rw__icon svg,.rw__cta,.rw__cta::before,.rw__confirm,.rw__confirm::before,.rw__cursor-in,.rw__cursor-label,.rw__name,.rw__item::after,.rw__lb-model,.rw__lb::before,.rw__lb,.rw__lb-top,.rw__lb-hint,.rw__actors,.rw__heroes,.rw__head,.rw__walk,.rw__walk-line::after,.rw__pick-scrim,#bag-status{transition:none!important}
 }
+
+/* one-page build: two nav links, both shown on phones */
+.site-header nav.nav--short a{display:inline}

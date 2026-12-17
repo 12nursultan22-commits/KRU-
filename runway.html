@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>KRU — Образдар · Тек ерлер үшін</title>
+<meta name="claude:search" content="KRU ерлер киімі дүкенінің образдар беті: айналып тұратын сахнада алты образ, әр образдағы күрте, водолазка, шалбар мен аяқ киім бағасымен. Нүктені басып затты көруге, өлшем таңдап себетке қосуға және тапсырысты WhatsApp-қа жіберуге болады. Қазақша және орысша; лукбук, онлайн витрина.">
 <meta name="description" content="KRU — ерлер киімі. Басынан аяғына дейін жиналған алты образ: образды таңдап, нүктені басып затты көріңіз, тапсырысты WhatsApp-қа жазыңыз.">
 <link rel="icon" href="assets/runway/kru-logo-128.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/runway/kru-logo-256.png">
@@ -447,6 +448,9 @@ runway-section.rw--js.is-revealed .rw__controls{opacity:1;transition:opacity 1.2
   .rw__item.is-added .rw__i-check path{stroke-dashoffset:0}
   .rw__tick,.rw__tick-bar,.rw__tick-bar::after,.rw__icon::before,.rw__icon svg,.rw__cta,.rw__cta::before,.rw__confirm,.rw__confirm::before,.rw__cursor-in,.rw__cursor-label,.rw__name,.rw__item::after,.rw__lb-model,.rw__lb::before,.rw__lb,.rw__lb-top,.rw__lb-hint,.rw__actors,.rw__heroes,.rw__head,.rw__walk,.rw__walk-line::after,.rw__pick-scrim,#bag-status{transition:none!important}
 }
+
+/* one-page build: two nav links, both shown on phones */
+.site-header nav.nav--short a{display:inline}
 </style>
 </head>
 <body>
@@ -1348,6 +1352,7 @@ class RunwaySection extends HTMLElement {
 /* ================= boot ================= */
 bag.init();
 document.querySelectorAll('.lang [data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+document.querySelectorAll('[data-open-contact]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); bag.render(); bag.dialog.showModal(); }));
 if (LANG !== DATA.lang0) applyLang(LANG);
 customElements.define('runway-section', RunwaySection);
 })();

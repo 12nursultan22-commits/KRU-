@@ -8,6 +8,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const L0 = 'kk'; // бет алдымен қазақша жиналады
 const SID = 'kru-runway';
+// --artifact: бір беттік нұсқа (басқа беттерсіз), --out <папка>
+const ART = process.argv.includes('--artifact');
+const OUT = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : root;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fill = (s, o) => s.replace(/\[(\w+)\]/g, (m, k) => (k in o ? o[k] : m));
@@ -133,8 +136,9 @@ const html = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>${esc(t0.pageTitle)}</title>
+<meta name="claude:search" content="KRU ерлер киімі дүкенінің образдар беті: айналып тұратын сахнада алты образ, әр образдағы күрте, водолазка, шалбар мен аяқ киім бағасымен. Нүктені басып затты көруге, өлшем таңдап себетке қосуға және тапсырысты WhatsApp-қа жіберуге болады. Қазақша және орысша; лукбук, онлайн витрина.">
 <meta name="description" content="${esc(t0.metaDesc)}">
-<link rel="icon" href="assets/runway/kru-logo-128.png" type="image/png">
+${ART ? '' : '<link rel="icon" href="assets/runway/kru-logo-128.png" type="image/png">'}
 <link rel="apple-touch-icon" href="assets/runway/kru-logo-256.png">
 <link rel="preload" as="image" href="${model(0).s}" fetchpriority="high">
 <!-- Жасалған: tools/runway/build.mjs — мәтін мен тауарды tools/runway/data.mjs ішінде өзгертіңіз -->
@@ -143,12 +147,13 @@ ${css}</style>
 </head>
 <body>
 <header class="site-header kru-header-group">
-  <a href="index.html" class="brand" aria-label="${s('brandAria')}" ${ta([['aria-label', 'brandAria']])}><img src="assets/runway/kru-logo-128.webp" srcset="assets/runway/kru-logo-128.webp 128w, assets/runway/kru-logo-256.webp 256w" sizes="56px" width="56" height="56" alt="KRU — est. 2024"></a>
-  <nav aria-label="${s('navAria')}" ${ta([['aria-label', 'navAria']])}>
-    <a href="index.html" ${tx('navHome')}>${s('navHome')}</a>
+  <a href="${ART ? 'index.html' : 'index.html'}" class="brand" aria-label="${s('brandAria')}" ${ta([['aria-label', 'brandAria']])}><img src="assets/runway/kru-logo-128.webp" srcset="assets/runway/kru-logo-128.webp 128w, assets/runway/kru-logo-256.webp 256w" sizes="56px" width="56" height="56" alt="KRU — est. 2024"></a>
+  <nav${ART ? ' class="nav--short"' : ''} aria-label="${s('navAria')}" ${ta([['aria-label', 'navAria']])}>
+${ART ? `    <a href="index.html" aria-current="page" ${tx('navLooks')}>${s('navLooks')}</a>
+    <a href="#contact" data-open-contact ${tx('navContact')}>${s('navContact')}</a>` : `    <a href="index.html" ${tx('navHome')}>${s('navHome')}</a>
     <a href="index.html#catalog" ${tx('navCatalog')}>${s('navCatalog')}</a>
     <a href="index.html#contact" ${tx('navContact')}>${s('navContact')}</a>
-    <a href="runway.html" aria-current="page" ${tx('navLooks')}>${s('navLooks')}</a>
+    <a href="runway.html" aria-current="page" ${tx('navLooks')}>${s('navLooks')}</a>`}
   </nav>
   <div class="lang" role="group" aria-label="${s('langAria')}" ${ta([['aria-label', 'langAria']])}><button type="button" data-lang="kk" lang="kk" aria-pressed="true">ҚАЗ</button><button type="button" data-lang="ru" lang="ru" aria-pressed="false">РУС</button></div>
   <a class="wa-btn" href="${s('waHref')}" ${ta([['href', 'waHref']])} target="_blank" rel="noopener noreferrer">${svg.wa}<span ${tx('waMain')}>${s('waMain')}</span></a>
@@ -202,5 +207,5 @@ ${js}</script>
 </body>
 </html>
 `;
-writeFileSync(join(root, 'runway.html'), html);
+writeFileSync(join(OUT, ART ? 'index.html' : 'runway.html'), html);
 console.log('runway.html', (html.length / 1024).toFixed(1) + ' KB');
